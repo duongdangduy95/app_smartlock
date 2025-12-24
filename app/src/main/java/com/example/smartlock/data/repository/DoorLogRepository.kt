@@ -1,0 +1,30 @@
+package com.example.smartlock.data.repository
+
+import android.os.Build
+import androidx.annotation.RequiresApi
+import com.example.smartlock.data.model.DoorLog
+import com.example.smartlock.data.supabase.SupabaseClient
+import io.github.jan.supabase.postgrest.from
+import java.time.Instant
+import java.util.UUID
+
+object DoorLogRepository {
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    suspend fun insertLog(
+        method: String,
+        rfidUid: String?
+    ) {
+        val log = DoorLog(
+            id = UUID.randomUUID().toString(),
+            rfid_uid = rfidUid,
+            action = "OPEN",
+            method = method,
+            created_at = Instant.now().toString()
+        )
+
+        SupabaseClient.client
+            .from("door_logs") // 👈 tên bảng Supabase
+            .insert(log)
+    }
+}
